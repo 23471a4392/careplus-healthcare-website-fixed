@@ -14,6 +14,7 @@ import notificationRoutes from './routes/notification.routes.js';
 import complianceRoutes from './routes/compliance.routes.js';
 import billingRoutes from './routes/billing.routes.js';
 import admissionRoutes from './routes/admission.routes.js';
+import messagingRoutes from './routes/messaging.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { securityHeaders } from './middleware/securityHeaders.middleware.js';
 import { requestLogger } from './middleware/requestLogger.middleware.js';
@@ -52,6 +53,7 @@ app.use('/api/nurse', nurseRoutes);
 app.use('/api/hospital', hospitalRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/compliance', complianceRoutes);
+app.use('/api/messaging', messagingRoutes);
 app.use('/api/admissions', admissionRoutes);
 app.use('/api/billing', billingRoutes);
 
