@@ -12,6 +12,7 @@ import nurseRoutes from './routes/nurse.routes.js';
 import hospitalRoutes from './routes/hospital.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import complianceRoutes from './routes/compliance.routes.js';
+import { errorHandler } from './middleware/error.middleware.js';
 
 export const app = express();
 
@@ -62,3 +63,6 @@ app.get('*', (req, res) => {
   }
   return res.status(200).send('CarePlus API Server Running');
 });
+
+// Centralized error handler
+app.use(errorHandler);
