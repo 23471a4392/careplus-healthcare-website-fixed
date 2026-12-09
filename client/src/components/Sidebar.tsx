@@ -90,6 +90,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ activePage, onSelectPage, port
       ];
     }
 
+    if (user?.role === 'PHARMACIST') {
+      return [{ id: 'pharmacy_queue', label: 'Dispensary & Inventory', icon: Pill }];
+    }
+    if (user?.role === 'HOSPITAL_ADMIN') {
+      return [{ id: 'overview', label: 'Hospital Operations', icon: LayoutDashboard }];
+    }
+    if (user?.role === 'SUPER_ADMIN') {
+      return [{ id: 'overview', label: 'Global Governance', icon: ShieldCheck }];
+    }
+    if (user?.role === 'RECEPTIONIST') {
+      return [{ id: 'admissions', label: 'Intake & Admissions', icon: Bed }];
+    }
+    if (user?.role === 'ACCOUNTANT') {
+      return [{ id: 'billing', label: 'Billing & Claims', icon: FileText }];
+    }
     return [{ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard }];
   };
 
