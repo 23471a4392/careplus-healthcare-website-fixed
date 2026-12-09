@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useSocket } from '../../context/SocketContext.tsx';
 import { Modal } from '../../components/Modal.tsx';
+import { isPanicValue } from '../../utils/criticalLabAlerts.ts';
 import {
   TestTube,
   CheckCircle,
@@ -350,6 +351,17 @@ Verified By: David Miller, Senior Pathology Technician`;
 
           <div>
             <label className="block font-bold text-[#234c47] mb-1">Clinical Findings & Parameter Values</label>
+            {(() => {
+              const numMatch = resultSummary.match(/\d+(\.\d+)?/);
+              const obs = numMatch ? Number(numMatch[0]) : 0;
+              const panic = obs > 0 && isPanicValue({ testCode: selectedOrder?.testCode || 'LAB', parameter: 'Observed', observedValue: obs, criticalHigh: 450 });
+              return panic ? (
+                <div className="mb-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                  <span>Critical Panic Value Detected ({obs}) — Urgent Physician Escalation Recommended</span>
+                </div>
+              ) : null;
+            })()}
             <textarea
               rows={4}
               value={resultSummary}
