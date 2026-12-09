@@ -5,6 +5,7 @@ import { Appointment } from '../../types/index.ts';
 import { Modal } from '../../components/Modal.tsx';
 import { PrescriptionPrintModal } from '../../components/PrescriptionPrintModal.tsx';
 import { formatSOAPNote } from '../../utils/soapNotesFormatter.ts';
+import { DoctorPatientsListTab } from './components/DoctorPatientsListTab.tsx';
 import {
   Calendar,
   Clock,
