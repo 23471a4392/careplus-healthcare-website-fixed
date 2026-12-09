@@ -6,6 +6,8 @@ import { Modal } from '../../components/Modal.tsx';
 import { classifyBloodPressure } from '../../utils/vitalsTelemetry.ts';
 import { PatientArticlesTab } from './components/PatientArticlesTab.tsx';
 import { PatientEmergencyTab } from './components/PatientEmergencyTab.tsx';
+import { PatientRecordsTab } from './components/PatientRecordsTab.tsx';
+import { PatientVitalsTab } from './components/PatientVitalsTab.tsx';
 import {
   Calendar,
   Clock,
@@ -873,69 +875,22 @@ Trauma Desk: +91 80 2345 6789`;
 
       {/* 4. HEALTH RECORDS */}
       {activeTab === 'records' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div>
-              <h1 className="text-lg font-semibold text-[#132e2b] dark:text-white">Health Records</h1>
-              <p className="text-xs text-[#4d7872]">Diagnostic reports, discharge documents, and prescriptions.</p>
-            </div>
-            <button
-              onClick={() => setIsUploadRecordOpen(true)}
-              className="px-3.5 py-1.5 bg-[#0c756e] hover:bg-[#095e58] text-white rounded-lg text-xs font-medium flex items-center gap-1.5"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Upload Document</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {records
-              .filter(r => recordCategoryFilter === 'ALL' || r.category.toLowerCase().includes(recordCategoryFilter.toLowerCase()))
-              .map((r) => (
-                <div key={r.id} className="bg-white dark:bg-[#0c756e] p-4 rounded-xl border border-[#d6ebe7] dark:border-slate-800 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-[#e6f5f2] dark:bg-slate-800 text-[#36615b] dark:text-[#6b9690] font-medium">
-                      {r.category}
-                    </span>
-                    <h3 className="font-semibold text-sm text-[#132e2b] dark:text-white mt-2">{r.title}</h3>
-                    <p className="text-xs text-[#6b9690] mt-0.5">{r.date} · {r.facility}</p>
-                    <p className="text-xs text-[#36615b] dark:text-[#6b9690] mt-2 line-clamp-2 leading-relaxed">{r.summary}</p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-[#eef6f5] dark:border-slate-800 flex gap-2">
-                    <button
-                      onClick={() => setSelectedRecord(r)}
-                      className="flex-1 py-1.5 text-xs font-medium bg-[#e6f5f2] hover:bg-[#d8efe9] dark:bg-slate-800 text-[#234c47] dark:text-slate-200 rounded-lg"
-                    >
-                      Details
-                    </button>
-                    <button
-                      onClick={() => {
-                        const text = `CAREPLUS CLINICAL DOCUMENT\\nTitle: ${r.title}\\nCategory: ${r.category}\\nDate: ${r.date}\\nFacility: ${r.facility}\\nPhysician: ${r.doctor}\\nPatient: ${r.patient}\\n\\nSUMMARY & FINDINGS:\\n${r.summary}`;
-                        const blob = new Blob([text], { type: 'text/plain' });
-                        const link = document.createElement('a');
-                        link.href = URL.createObjectURL(blob);
-                        link.download = `${r.title.replace(/\\s+/g, '_')}.txt`;
-                        link.click();
-                        showToast('Downloaded', `Saved ${r.title}.txt`, 'success');
-                      }}
-                      className="px-2.5 py-1.5 text-xs font-medium border border-[#d6ebe7] dark:border-slate-700 hover:bg-[#f8fbfb] dark:hover:bg-[#095e58] rounded-lg text-[#36615b]"
-                      title="Download text"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteRecord(r.id, r.title)}
-                      className="px-2.5 py-1.5 text-xs font-medium hover:bg-red-50 text-red-600 rounded-lg"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-          </div>
-        </div>
+        <PatientRecordsTab
+          records={records}
+          categoryFilter={recordCategoryFilter}
+          onOpenUpload={() => setIsUploadRecordOpen(true)}
+          onSelectRecord={setSelectedRecord}
+          onDownloadRecord={(r) => {
+            const text = `CAREPLUS CLINICAL DOCUMENT\nTitle: ${r.title}\nCategory: ${r.category}\nDate: ${r.date}\nFacility: ${r.facility}\nPhysician: ${r.doctor}\nPatient: ${r.patient}\n\nSUMMARY & FINDINGS:\n${r.summary}`;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${r.title.replace(/\s+/g, '_')}.txt`;
+            link.click();
+            showToast('Downloaded', `Saved ${r.title}.txt`, 'success');
+          }}
+          onDeleteRecord={handleDeleteRecord}
+        />
       )}
 
       {/* 5. MEDICINES */}
@@ -1049,67 +1004,12 @@ Trauma Desk: +91 80 2345 6789`;
 
       {/* 7. VITALS TRACKING */}
       {activeTab === 'tracking' && (
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-lg font-semibold text-[#132e2b] dark:text-white">Vitals Tracking</h1>
-              <p className="text-xs text-[#4d7872]">Longitudinal biometrics, blood pressure, and glucose history.</p>
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={exportVitalsCsv}
-                className="px-3 py-1.5 text-xs font-medium bg-white dark:bg-[#0c756e] border border-[#d6ebe7] dark:border-slate-700 rounded-lg hover:bg-[#f8fbfb]"
-              >
-                Export CSV
-              </button>
-              <button
-                onClick={() => setIsAddVitalOpen(true)}
-                className="px-3 py-1.5 text-xs font-medium bg-[#0c756e] hover:bg-[#095e58] text-white rounded-lg"
-              >
-                + Log Reading
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-[#0c756e] rounded-xl border border-[#d6ebe7] dark:border-slate-800 overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#f8fbfb] dark:bg-slate-800/50 text-[#4d7872] font-medium uppercase text-[11px] border-b border-[#d6ebe7] dark:border-slate-800">
-                <tr>
-                  <th className="p-3">Timestamp</th>
-                  <th className="p-3">Metric</th>
-                  <th className="p-3">Value</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3">Notes</th>
-                  <th className="p-3 text-right">Delete</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
-                {vitalsList.map((v) => (
-                  <tr key={v.id} className="hover:bg-[#f8fbfb]/50 dark:hover:bg-[#095e58]/40">
-                    <td className="p-3 text-[#4d7872]">{v.date}</td>
-                    <td className="p-3 font-medium text-[#132e2b] dark:text-white">{v.metric}</td>
-                    <td className="p-3 font-semibold text-[#132e2b] dark:text-white">{v.value} {v.unit}</td>
-                    <td className="p-3 text-[#4d7872]">
-                      {v.metric === 'Blood Pressure' && String(v.value).includes('/') ? (
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${classifyBloodPressure(String(v.value)).badgeClass}`}>
-                          {classifyBloodPressure(String(v.value)).category}
-                        </span>
-                      ) : (
-                        v.status
-                      )}
-                    </td>
-                    <td className="p-3 text-[#6b9690]">{v.notes}</td>
-                    <td className="p-3 text-right">
-                      <button onClick={() => handleDeleteVital(v.id)} className="text-red-500 hover:text-red-700">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <PatientVitalsTab
+          vitalsList={vitalsList}
+          onExportCsv={exportVitalsCsv}
+          onOpenAddVital={() => setIsAddVitalOpen(true)}
+          onDeleteVital={handleDeleteVital}
+        />
       )}
 
       {/* 8. ARTICLES */}
