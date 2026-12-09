@@ -13,6 +13,7 @@ import hospitalRoutes from './routes/hospital.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import complianceRoutes from './routes/compliance.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import { securityHeaders } from './middleware/securityHeaders.middleware.js';
 
 export const app = express();
 
@@ -31,6 +32,7 @@ app.use(cors({
   credentials: true
 }));
 
+app.use(securityHeaders);
 app.use(express.json());
 
 // API Route Mounts
