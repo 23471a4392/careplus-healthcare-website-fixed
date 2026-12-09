@@ -3,6 +3,8 @@ import { useAuth } from '../../context/AuthContext.tsx';
 import { useSocket } from '../../context/SocketContext.tsx';
 import { Appointment } from '../../types/index.ts';
 import { Modal } from '../../components/Modal.tsx';
+import { PrescriptionPrintModal } from '../../components/PrescriptionPrintModal.tsx';
+import { formatSOAPNote } from '../../utils/soapNotesFormatter.ts';
 import {
   Calendar,
   Clock,
@@ -51,6 +53,7 @@ export const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ activeTab = 'o
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [selectedPatientProfile, setSelectedPatientProfile] = useState<any | null>(null);
   const [selectedPlanDetails, setSelectedPlanDetails] = useState<any | null>(null);
+  const [printableRx, setPrintableRx] = useState<any | null>(null);
 
   // Form states
   const [rxPatientId, setRxPatientId] = useState('');
@@ -556,12 +559,36 @@ export const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ activeTab = 'o
                       </span>
                     </td>
                     <td className="p-3.5 text-right">
-                      <button
-                        onClick={() => handleOpenPatientProfile(rx.patientId, rx.patientName)}
-                        className="text-[#0c756e] font-semibold hover:underline"
-                      >
-                        Patient Profile
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() =>
+                            setPrintableRx({
+                              id: rx.id,
+                              patientName: rx.patientName,
+                              patientId: rx.patientId,
+                              doctorName: user?.name || 'Attending Physician',
+                              doctorSpecialty: user?.department || 'Specialist',
+                              date: new Date(rx.createdAt || Date.now()).toLocaleDateString(),
+                              medications: (rx.medications || []).map((m: any) => ({
+                                name: m.name,
+                                dosage: m.dosage,
+                                frequency: m.schedule || 'Daily',
+                                duration: `${m.durationDays || 30} days`
+                              })),
+                              notes: rx.instructions
+                            })
+                          }
+                          className="text-xs px-2 py-1 rounded bg-[#e6f5f2] text-[#0c756e] font-semibold hover:bg-[#d8efe9]"
+                        >
+                          Print Rx
+                        </button>
+                        <button
+                          onClick={() => handleOpenPatientProfile(rx.patientId, rx.patientName)}
+                          className="text-[#0c756e] font-semibold hover:underline"
+                        >
+                          Patient Profile
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -673,12 +700,31 @@ export const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ activeTab = 'o
                   )}
                 </div>
 
-                <button
-                  onClick={() => setSelectedPlanDetails(p)}
-                  className="px-3 py-1.5 border border-[#d6ebe7] hover:bg-[#f8fbfb] text-[#0c756e] font-semibold text-xs rounded-lg whitespace-nowrap"
-                >
-                  View Details
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      const soap = formatSOAPNote({
+                        subjective: `Patient: ${p.patientName}`,
+                        objective: p.title,
+                        assessment: p.status,
+                        plan: p.description,
+                        clinicianName: user?.name || 'Physician',
+                        date: new Date().toISOString().split('T')[0]
+                      });
+                      navigator.clipboard?.writeText(soap).catch(() => {});
+                      showToast('SOAP Note Copied', 'Clinical SOAP summary formatted and copied.', 'success');
+                    }}
+                    className="px-3 py-1.5 border border-[#d6ebe7] hover:bg-[#f8fbfb] text-[#0c756e] font-semibold text-xs rounded-lg whitespace-nowrap"
+                  >
+                    Copy SOAP
+                  </button>
+                  <button
+                    onClick={() => setSelectedPlanDetails(p)}
+                    className="px-3 py-1.5 border border-[#d6ebe7] hover:bg-[#f8fbfb] text-[#0c756e] font-semibold text-xs rounded-lg whitespace-nowrap"
+                  >
+                    View Details
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -965,6 +1011,11 @@ export const DoctorDashboard: React.FC<DoctorDashboardProps> = ({ activeTab = 'o
         </div>
       </Modal>
 
+      <PrescriptionPrintModal
+        isOpen={!!printableRx}
+        onClose={() => setPrintableRx(null)}
+        prescription={printableRx}
+      />
     </div>
   );
 };
