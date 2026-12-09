@@ -4,6 +4,8 @@ import { useSocket } from '../../context/SocketContext.tsx';
 import { Doctor, Appointment, MedicalRecordItem, LabOrder } from '../../types/index.ts';
 import { Modal } from '../../components/Modal.tsx';
 import { classifyBloodPressure } from '../../utils/vitalsTelemetry.ts';
+import { PatientArticlesTab } from './components/PatientArticlesTab.tsx';
+import { PatientEmergencyTab } from './components/PatientEmergencyTab.tsx';
 import {
   Calendar,
   Clock,
@@ -1112,91 +1114,19 @@ Trauma Desk: +91 80 2345 6789`;
 
       {/* 8. ARTICLES */}
       {activeTab === 'articles' && (
-        <div className="space-y-4">
-          <div>
-            <h1 className="text-lg font-semibold text-[#132e2b] dark:text-white">Health Articles</h1>
-            <p className="text-xs text-[#4d7872]">Clinical guides authored by licensed physicians.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {articles.map((art) => (
-              <div key={art.id} className="bg-white dark:bg-[#0c756e] rounded-xl border border-[#d6ebe7] dark:border-slate-800 overflow-hidden flex flex-col justify-between">
-                <div>
-                  <div className="h-40 overflow-hidden">
-                    <img src={art.image} alt={art.title} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="p-4">
-                    <span className="text-[10px] text-[#6b9690]">{art.category} · {art.author}</span>
-                    <h3 className="font-semibold text-sm text-[#132e2b] dark:text-white mt-1">{art.title}</h3>
-                    <p className="text-xs text-[#4d7872] mt-1 line-clamp-2 leading-relaxed">{art.summary}</p>
-                  </div>
-                </div>
-
-                <div className="p-4 pt-0 flex items-center justify-between gap-2">
-                  <button
-                    onClick={() => setSelectedArticle(art)}
-                    className="flex-1 py-1.5 bg-[#0c756e] hover:bg-[#095e58] text-white font-medium text-xs rounded-lg transition"
-                  >
-                    Read Article
-                  </button>
-                  <button
-                    onClick={() => {
-                      setBookmarkedArticles(prev => ({ ...prev, [art.id]: !prev[art.id] }));
-                      showToast(bookmarkedArticles[art.id] ? 'Bookmark Removed' : 'Saved to Bookmarks', art.title, 'info');
-                    }}
-                    className={`p-1.5 rounded-lg border text-xs ${
-                      bookmarkedArticles[art.id] ? 'border-teal-400 text-[#0c756e] bg-[#e6f5f2]' : 'border-[#d6ebe7] text-[#6b9690]'
-                    }`}
-                  >
-                    <Bookmark className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <PatientArticlesTab
+          articles={articles}
+          bookmarkedArticles={bookmarkedArticles}
+          onReadArticle={setSelectedArticle}
+          onToggleBookmark={(art) => {
+            setBookmarkedArticles((prev) => ({ ...prev, [art.id]: !prev[art.id] }));
+            showToast(bookmarkedArticles[art.id] ? 'Bookmark Removed' : 'Saved to Bookmarks', art.title, 'info');
+          }}
+        />
       )}
 
-      {/* 9. EMERGENCY - Clean, Human */}
-      {activeTab === 'emergency' && (
-        <div className="space-y-4 max-w-xl">
-          <div>
-            <h1 className="text-lg font-semibold text-[#132e2b] dark:text-white">Emergency Contacts</h1>
-            <p className="text-xs text-[#4d7872]">24/7 direct hotlines and medical summary card.</p>
-          </div>
-
-          <div className="space-y-3">
-            <a href="tel:108" className="p-4 bg-white dark:bg-[#0c756e] rounded-xl border border-[#d6ebe7] dark:border-slate-800 flex items-center justify-between hover:bg-[#f8fbfb] transition block">
-              <div>
-                <div className="text-xs text-[#4d7872]">National Emergency Response</div>
-                <div className="text-lg font-semibold text-[#132e2b] dark:text-white">108 (Ambulance)</div>
-              </div>
-              <span className="text-xs font-medium text-[#0c756e]">Tap to call</span>
-            </a>
-
-            <a href="tel:102" className="p-4 bg-white dark:bg-[#0c756e] rounded-xl border border-[#d6ebe7] dark:border-slate-800 flex items-center justify-between hover:bg-[#f8fbfb] transition block">
-              <div>
-                <div className="text-xs text-[#4d7872]">Maternity & Pediatric Transport</div>
-                <div className="text-lg font-semibold text-[#132e2b] dark:text-white">102 (Free Helpline)</div>
-              </div>
-              <span className="text-xs font-medium text-[#0c756e]">Tap to call</span>
-            </a>
-
-            <div className="p-4 bg-white dark:bg-[#0c756e] rounded-xl border border-[#d6ebe7] dark:border-slate-800 flex items-center justify-between">
-              <div>
-                <div className="text-xs text-[#4d7872]">CarePlus Trauma Desk</div>
-                <div className="text-base font-semibold text-[#132e2b] dark:text-white">+91 80 2345 6789</div>
-              </div>
-              <button
-                onClick={downloadEmergencyCard}
-                className="px-3 py-1.5 bg-[#0c756e] text-white rounded-lg text-xs font-medium"
-              >
-                Download Card
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 9. EMERGENCY */}
+      {activeTab === 'emergency' && <PatientEmergencyTab onDownloadCard={downloadEmergencyCard} />}
 
       {/* 10. PROFILE */}
       {activeTab === 'profile' && (
