@@ -59,7 +59,7 @@ router.get('/orders', authMiddleware, async (req: AuthRequest, res: Response) =>
         resultSummary: o.resultSummary,
         completedAt: o.completedAt,
         createdAt: o.createdAt,
-        updatedAt: o.updatedAt
+        updatedAt: o.completedAt || o.createdAt
       }))
     });
   } catch (err: any) {
