@@ -20,6 +20,7 @@ import scheduleRoutes from './routes/schedule.routes.js';
 import inventoryRoutes from './routes/inventory.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import { prisma } from './db/prisma.js';
 import { securityHeaders } from './middleware/securityHeaders.middleware.js';
 import { requestLogger } from './middleware/requestLogger.middleware.js';
 import { sanitizeRequestBody } from './utils/sanitizer.js';
@@ -69,8 +70,21 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString(), platform: 'CarePlus Real-Time Healthcare' });
 });
 
+app.get('/api/health/live', (_req, res) => {
+  res.json({ status: 'alive', uptimeSeconds: Math.round(process.uptime()) });
+});
+
+app.get('/api/health/ready', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: 'ready', database: 'connected' });
+  } catch (err: any) {
+    res.status(503).json({ status: 'unavailable', database: 'disconnected', message: err.message });
+  }
+});
+
 // Serve frontend static build
-app.use(express.static(clientDist));
+app.use(express.static(clientDist, { maxAge: '1h', etag: true }));
 
 // Client SPA fallback
 app.get('*', (req, res) => {
