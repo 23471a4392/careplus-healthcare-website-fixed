@@ -9,6 +9,11 @@ import { SeniorDoctorDashboard } from './pages/senior-doctor/SeniorDoctorDashboa
 import { NurseDashboard } from './pages/nurse/NurseDashboard.tsx';
 import { LabDashboard } from './pages/lab/LabDashboard.tsx';
 import { HospitalHomePage } from './pages/public/HospitalHomePage.tsx';
+import { PharmacyDashboard } from './pages/pharmacy/PharmacyDashboard.tsx';
+import { HospitalAdminDashboard } from './pages/hospital-admin/HospitalAdminDashboard.tsx';
+import { SuperAdminDashboard } from './pages/super-admin/SuperAdminDashboard.tsx';
+import { ReceptionistDashboard } from './pages/receptionist/ReceptionistDashboard.tsx';
+import { AccountantDashboard } from './pages/accountant/AccountantDashboard.tsx';
 
 export const App: React.FC = () => {
   const { user, isLoading, portalKey } = useAuth();
@@ -63,6 +68,11 @@ export const App: React.FC = () => {
     if (isSenior) return 'Senior Doctor Portal';
     if (isNurse) return 'Nurse Station';
     if (isLab) return 'Diagnostic Lab Portal';
+    if (user?.role === 'PHARMACIST') return 'Pharmacy Portal';
+    if (user?.role === 'HOSPITAL_ADMIN') return 'Hospital Admin Portal';
+    if (user?.role === 'SUPER_ADMIN') return 'Super Admin Portal';
+    if (user?.role === 'RECEPTIONIST') return 'Reception Desk Portal';
+    if (user?.role === 'ACCOUNTANT') return 'Finance & Billing Portal';
     return user?.role ? user.role.replace('_', ' ') : 'Portal';
   };
 
@@ -82,7 +92,7 @@ export const App: React.FC = () => {
         <Sidebar activePage={activePage} onSelectPage={setActivePage} portalKey={portalKey} />
 
         {/* Content Area */}
-        <main className="flex-1 min-w-0 overflow-y-auto">
+        <main id="main-content" className="flex-1 min-w-0 overflow-y-auto">
           {(isPatient || user?.role === 'PATIENT') && (
             <PatientPortal activeTab={activePage} onNavigateTab={setActivePage} />
           )}
@@ -98,6 +108,16 @@ export const App: React.FC = () => {
           {(isNurse || user?.role === 'NURSE') && <NurseDashboard />}
 
           {(isLab || user?.role === 'LAB_TECHNICIAN') && <LabDashboard />}
+
+          {user?.role === 'PHARMACIST' && <PharmacyDashboard />}
+
+          {user?.role === 'HOSPITAL_ADMIN' && <HospitalAdminDashboard />}
+
+          {user?.role === 'SUPER_ADMIN' && <SuperAdminDashboard />}
+
+          {user?.role === 'RECEPTIONIST' && <ReceptionistDashboard />}
+
+          {user?.role === 'ACCOUNTANT' && <AccountantDashboard />}
         </main>
       </div>
     </div>

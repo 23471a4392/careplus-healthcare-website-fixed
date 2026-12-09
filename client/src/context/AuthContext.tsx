@@ -24,6 +24,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (path.startsWith('/senior')) return 'senior';
     if (path.startsWith('/nurse')) return 'nurse';
     if (path.startsWith('/lab')) return 'lab';
+    if (path.startsWith('/pharmacy')) return 'pharmacy';
+    if (path.startsWith('/hospital-admin')) return 'hospital-admin';
+    if (path.startsWith('/super-admin')) return 'super-admin';
+    if (path.startsWith('/receptionist')) return 'receptionist';
+    if (path.startsWith('/accountant')) return 'accountant';
     return 'patient';
   };
 
@@ -61,7 +66,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           (portalKey === 'doctor' && (role === 'DOCTOR' || role === 'SENIOR_DOCTOR')) ||
           (portalKey === 'senior' && role === 'SENIOR_DOCTOR') ||
           (portalKey === 'nurse' && role === 'NURSE') ||
-          (portalKey === 'lab' && role === 'LAB_TECHNICIAN');
+          (portalKey === 'lab' && role === 'LAB_TECHNICIAN') ||
+          (portalKey === 'pharmacy' && role === 'PHARMACIST') ||
+          (portalKey === 'hospital-admin' && (role === 'HOSPITAL_ADMIN' || role === 'SUPER_ADMIN')) ||
+          (portalKey === 'super-admin' && role === 'SUPER_ADMIN') ||
+          (portalKey === 'receptionist' && role === 'RECEPTIONIST') ||
+          (portalKey === 'accountant' && role === 'ACCOUNTANT');
 
         if (valid) {
           setUser(data.user);
@@ -112,6 +122,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         else if (role === 'SENIOR_DOCTOR') redirectUrl = '/senior';
         else if (role === 'NURSE') redirectUrl = '/nurse';
         else if (role === 'LAB_TECHNICIAN') redirectUrl = '/lab';
+        else if (role === 'PHARMACIST') redirectUrl = '/pharmacy';
+        else if (role === 'HOSPITAL_ADMIN') redirectUrl = '/hospital-admin';
+        else if (role === 'SUPER_ADMIN') redirectUrl = '/super-admin';
+        else if (role === 'RECEPTIONIST') redirectUrl = '/receptionist';
+        else if (role === 'ACCOUNTANT') redirectUrl = '/accountant';
         else redirectUrl = '/patient';
 
         setToken(data.token);
