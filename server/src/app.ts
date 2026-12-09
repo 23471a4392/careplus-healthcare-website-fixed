@@ -14,6 +14,8 @@ import notificationRoutes from './routes/notification.routes.js';
 import complianceRoutes from './routes/compliance.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { securityHeaders } from './middleware/securityHeaders.middleware.js';
+import { requestLogger } from './middleware/requestLogger.middleware.js';
+import { sanitizeRequestBody } from './utils/sanitizer.js';
 
 export const app = express();
 
@@ -33,7 +35,9 @@ app.use(cors({
 }));
 
 app.use(securityHeaders);
-app.use(express.json());
+app.use(requestLogger);
+app.use(express.json({ limit: '1mb' }));
+app.use(sanitizeRequestBody);
 
 // API Route Mounts
 app.use('/api/auth', authRoutes);

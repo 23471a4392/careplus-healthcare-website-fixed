@@ -5,11 +5,13 @@ import { prisma } from '../db/prisma.js';
 import { CONFIG } from '../config.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.middleware.js';
 import { logAudit } from '../middleware/audit.middleware.js';
+import { createRateLimiter } from '../middleware/rateLimit.middleware.js';
 
 const router = Router();
+const authRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 120, message: 'Too many authentication attempts. Please try again later.' });
 
 // POST /api/auth/register (Dynamic user creation)
-router.post('/register', async (req, res) => {
+router.post('/register', authRateLimiter, async (req, res) => {
   try {
     const { email, password, firstName, lastName, phone, roleName, gender, bloodGroup, address, emergencyContact } = req.body;
     if (!email || !password || !firstName) {
@@ -90,7 +92,7 @@ router.post('/register', async (req, res) => {
 
 
 // POST /api/auth/login
-router.post('/login', async (req, res) => {
+router.post('/login', authRateLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
