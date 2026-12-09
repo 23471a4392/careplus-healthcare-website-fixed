@@ -6,7 +6,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 export const CONFIG = {
-  PORT: process.env.PORT || 5000,
+  PORT: Number(process.env.PORT || 5000),
   JWT_SECRET: process.env.JWT_SECRET || 'careplus_jwt_secure_secret_key_2026_super_secure',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
   CORS_ORIGIN: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1:5173', 'http://127.0.0.1:3000'],
