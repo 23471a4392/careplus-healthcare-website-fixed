@@ -3,6 +3,7 @@ import { Bell, Moon, Sun, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useSocket } from '../context/SocketContext.tsx';
 import { NotificationModal } from './NotificationModal.tsx';
+import { SkipLink } from './ui/SkipLink.tsx';
 
 interface NavbarProps {
   portalName?: string;
@@ -39,7 +40,8 @@ export const Navbar: React.FC<NavbarProps> = ({ portalName, onNavigateProfile, o
   };
 
   return (
-    <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-6 flex items-center justify-between sticky top-0 z-40">
+    <><SkipLink targetId="main-content" />
+    <header role="banner" aria-label="Primary portal header" className="h-16 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-6 flex items-center justify-between sticky top-0 z-40">
       {/* Brand - [+] CarePlus (Exact Screenshot Match) */}
       <div className="flex items-center gap-3">
         <a href="/" className="flex items-center gap-2.5">
@@ -66,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({ portalName, onNavigateProfile, o
           title="Toggle light/dark theme"
           aria-label="Toggle theme"
         >
-          {isDark ? <Sun className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
 
         {/* Notification Bell with Badge */}
@@ -108,6 +110,6 @@ export const Navbar: React.FC<NavbarProps> = ({ portalName, onNavigateProfile, o
           </div>
         </button>
       </div>
-    </header>
+    </header></>
   );
 };
