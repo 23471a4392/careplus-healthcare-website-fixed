@@ -1,12 +1,18 @@
 import { Router, Response } from 'express';
 import { prisma } from '../db/prisma.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.middleware.js';
+import { TtlCache } from '../utils/ttlCache.js';
 
 const router = Router();
+const doctorsListCache = new TtlCache<any[]>(30_000);
 
 // GET /api/doctors
 router.get('/', async (_req, res) => {
   try {
+    const cached = doctorsListCache.get('all');
+    if (cached) {
+      return res.json({ success: true, cached: true, doctors: cached });
+    }
     const doctors = await prisma.doctor.findMany({
       include: {
         user: { select: { firstName: true, lastName: true, avatarUrl: true, email: true, phone: true } },
@@ -15,9 +21,7 @@ router.get('/', async (_req, res) => {
       }
     });
 
-    res.json({
-      success: true,
-      doctors: doctors.map(d => ({
+    const mapped = doctors.map(d => ({
         id: d.id,
         name: `Dr. ${d.user.firstName} ${d.user.lastName}`,
         specialty: d.specialty,
@@ -31,7 +35,11 @@ router.get('/', async (_req, res) => {
         isSenior: d.isSenior,
         photo: d.user.avatarUrl,
         availabilities: d.availabilities
-      }))
+      }));
+    doctorsListCache.set('all', mapped);
+    res.json({
+      success: true,
+      doctors: mapped
     });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
