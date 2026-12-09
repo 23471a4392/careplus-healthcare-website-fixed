@@ -1,12 +1,13 @@
 import { Router, Response } from 'express';
 import { prisma } from '../db/prisma.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.middleware.js';
+import { requireRoles } from '../middleware/rbac.middleware.js';
 import { sendNotification, emitToRole } from '../realtime/socket.js';
 
 const router = Router();
 
 // GET /api/nurse/patients
-router.get('/patients', authMiddleware, async (_req: AuthRequest, res: Response) => {
+router.get('/patients', authMiddleware, requireRoles('NURSE', 'DOCTOR', 'SENIOR_DOCTOR', 'HOSPITAL_ADMIN'), async (_req: AuthRequest, res: Response) => {
   try {
     const admissions = await prisma.admission.findMany({
       where: { status: 'ACTIVE' },
@@ -37,7 +38,7 @@ router.get('/patients', authMiddleware, async (_req: AuthRequest, res: Response)
 });
 
 // POST /api/nurse/vitals
-router.post('/vitals', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/vitals', authMiddleware, requireRoles('NURSE', 'DOCTOR', 'SENIOR_DOCTOR'), async (req: AuthRequest, res: Response) => {
   try {
     const { patientId, pulse, bp, spo2, temp, glucose, notes } = req.body;
     let targetPatientId = patientId;

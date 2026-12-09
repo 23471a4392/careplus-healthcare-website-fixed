@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import { prisma } from '../db/prisma.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.middleware.js';
+import { requireRoles } from '../middleware/rbac.middleware.js';
 import { emitGlobal } from '../realtime/socket.js';
 
 const router = Router();
@@ -63,7 +64,7 @@ router.get('/beds', async (_req, res) => {
 });
 
 // POST /api/hospital/emergency
-router.post('/emergency', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/emergency', authMiddleware, requireRoles('HOSPITAL_ADMIN', 'SUPER_ADMIN', 'DOCTOR', 'SENIOR_DOCTOR', 'NURSE'), async (req: AuthRequest, res: Response) => {
   try {
     const { title, details, severity } = req.body;
     emitGlobal('emergency_alert', {
@@ -80,7 +81,7 @@ router.post('/emergency', authMiddleware, async (req: AuthRequest, res: Response
 });
 
 // GET /api/hospital/audit-logs
-router.get('/audit-logs', authMiddleware, async (_req: AuthRequest, res: Response) => {
+router.get('/audit-logs', authMiddleware, requireRoles('HOSPITAL_ADMIN', 'SUPER_ADMIN', 'SENIOR_DOCTOR'), async (_req: AuthRequest, res: Response) => {
   try {
     const logs = await prisma.auditLog.findMany({
       include: { user: { select: { firstName: true, lastName: true, roleName: true } } },
