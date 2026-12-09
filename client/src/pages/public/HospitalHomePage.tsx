@@ -26,6 +26,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { SignInModal } from '../../components/public/SignInModal.tsx';
+import { HospitalDepartmentsSection } from '../../components/public/HospitalDepartmentsSection.tsx';
+import { HospitalDoctorsSection } from '../../components/public/HospitalDoctorsSection.tsx';
 
 export const HospitalHomePage: React.FC = () => {
   const { loginWithCredentials } = useAuth();
@@ -322,90 +324,21 @@ export const HospitalHomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Clinical Departments */}
-      <section id="departments" className="bg-white py-16 px-6 sm:px-12 border-y border-slate-100">
-        <div className="max-w-6xl mx-auto space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#0c756e]">Specialized Centers</span>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#132e2b] tracking-tight mt-1">Clinical Departments</h2>
-            </div>
-            <button
-              onClick={() => {
-                setModalError('');
-                setIsSignInModalOpen(true);
-              }}
-              className="text-xs font-bold text-[#0c756e] hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              <span>View All OPD Schedules</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+      <HospitalDepartmentsSection
+        departments={departments}
+        onOpenSignIn={() => {
+          setModalError('');
+          setIsSignInModalOpen(true);
+        }}
+      />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {departments.map((d, i) => {
-              const Icon = d.icon;
-              return (
-                <div key={i} className="p-6 rounded-2xl bg-[#f8fbfb] border border-[#d6ebe7] hover:border-[#0c756e] transition space-y-3 group">
-                  <div className="flex justify-between items-start">
-                    <div className="w-10 h-10 rounded-xl bg-white text-[#0c756e] border border-[#cbe7e2] flex items-center justify-center shadow-xs">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-[#0c756e] border border-[#cbe7e2]">
-                      {d.doc}
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-sm text-[#132e2b] group-hover:text-[#0c756e] transition">{d.name}</h3>
-                  <p className="text-xs text-[#4d7872] leading-relaxed">{d.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Doctors & Specialists Catalog (No prices, clean & attractive) */}
-      <section id="doctors" className="py-16 px-6 sm:px-12 max-w-6xl mx-auto space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#0c756e]">Medical Faculty</span>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#132e2b] tracking-tight">Our Leading Medical Specialists</h2>
-          <p className="text-xs text-[#4d7872] leading-relaxed">
-            Consult with verified experts across diverse medical and surgical disciplines.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {doctors.map((doc, i) => (
-            <div key={i} className="bg-white rounded-2xl p-5 border border-[#d6ebe7] shadow-xs flex flex-col justify-between space-y-4">
-              <div>
-                <div className="w-14 h-14 rounded-2xl bg-[#e6f5f2] border border-[#0c756e] text-[#0c756e] flex items-center justify-center font-black text-base shadow-xs mb-3">
-                  {doc.name.split(' ').map(n=>n[0]).join('').slice(0, 2)}
-                </div>
-                <div className="flex justify-between items-baseline">
-                  <h3 className="font-bold text-sm text-[#132e2b]">{doc.name}</h3>
-                  <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">{doc.rating}</span>
-                </div>
-                <p className="text-xs font-semibold text-[#0c756e] mt-0.5">{doc.title}</p>
-                <p className="text-[11px] text-slate-400">{doc.dept}</p>
-                <p className="text-xs text-[#4d7872] mt-2.5 leading-relaxed">{doc.desc}</p>
-              </div>
-
-              <div className="pt-3 border-t border-[#eef6f5] flex justify-between items-center text-xs">
-                <span className="font-semibold text-[#0c756e] bg-[#e6f5f2] px-2 py-0.5 rounded text-[11px]">Available Today</span>
-                <button
-                  onClick={() => {
-                    setModalError('');
-                    setIsSignInModalOpen(true);
-                  }}
-                  className="px-3 py-1.5 bg-[#0c756e] hover:bg-[#095e58] text-white rounded-lg font-bold text-[11px] cursor-pointer"
-                >
-                  Book Visit
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <HospitalDoctorsSection
+        doctors={doctors}
+        onBookVisit={() => {
+          setModalError('');
+          setIsSignInModalOpen(true);
+        }}
+      />
 
       {/* Laboratory, Pharmacy & Emergency Section */}
       <section id="laboratory" className="bg-white py-16 px-6 sm:px-12 border-y border-slate-100">
