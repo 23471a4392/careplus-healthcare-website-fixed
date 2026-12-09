@@ -61,4 +61,42 @@ router.delete('/', authMiddleware, async (req: AuthRequest, res: Response) => {
   }
 });
 
+// GET /api/notifications/preferences
+router.get('/preferences', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    let prefs = await prisma.notificationPreference.findUnique({
+      where: { userId: req.user!.id }
+    });
+    if (!prefs) {
+      prefs = await prisma.notificationPreference.create({
+        data: { userId: req.user!.id }
+      });
+    }
+    return res.json({ success: true, preferences: prefs });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// PUT /api/notifications/preferences
+router.put('/preferences', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const { emailAlerts, appointmentReminders, medicationAlerts, emergencyBroadcasts } = req.body;
+    const data: Record<string, boolean> = {};
+    if (typeof emailAlerts === 'boolean') data.emailAlerts = emailAlerts;
+    if (typeof appointmentReminders === 'boolean') data.appointmentReminders = appointmentReminders;
+    if (typeof medicationAlerts === 'boolean') data.medicationAlerts = medicationAlerts;
+    if (typeof emergencyBroadcasts === 'boolean') data.emergencyBroadcasts = emergencyBroadcasts;
+
+    const prefs = await prisma.notificationPreference.upsert({
+      where: { userId: req.user!.id },
+      update: data,
+      create: { userId: req.user!.id, ...data }
+    });
+    return res.json({ success: true, preferences: prefs });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 export default router;
