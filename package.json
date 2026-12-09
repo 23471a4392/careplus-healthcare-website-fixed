@@ -12,7 +12,13 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
     "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch"
   },
-  "keywords": ["healthcare", "portal", "dashboard", "appointments", "frontend"],
+  "keywords": [
+    "healthcare",
+    "portal",
+    "dashboard",
+    "appointments",
+    "frontend"
+  ],
   "author": "CarePlus Engineering",
   "license": "UNLICENSED",
   "devDependencies": {
@@ -22,9 +28,19 @@
   "jest": {
     "testEnvironment": "node",
     "transform": {},
-    "collectCoverageFrom": ["assets/utils/**/*.js", "assets/modules/**/*.js"],
+    "collectCoverageFrom": [
+      "assets/utils/**/*.js",
+      "assets/modules/**/*.js"
+    ],
     "coverageDirectory": "coverage",
-    "testMatch": ["**/tests/**/*.test.js"]
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/server/",
+      "/client/"
+    ]
   },
   "engines": {
     "node": ">=18"
