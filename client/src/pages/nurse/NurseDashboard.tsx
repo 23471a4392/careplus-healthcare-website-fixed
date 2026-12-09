@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useSocket } from '../../context/SocketContext.tsx';
 import { Modal } from '../../components/Modal.tsx';
+import { classifyEmergencyTriage } from '../../utils/triageClassifier.ts';
 
 export const NurseDashboard: React.FC = () => {
   const { user, token } = useAuth();
@@ -64,7 +65,12 @@ export const NurseDashboard: React.FC = () => {
             <div key={pat.admissionId} className="p-3.5 bg-[#f8fbfb] dark:bg-slate-800/50 rounded-lg border border-[#eef6f5] dark:border-slate-800 flex justify-between items-center">
               <div>
                 <span className="text-[10px] text-slate-400 font-medium">Room {pat.roomNumber} · Bed {pat.bedNumber}</span>
-                <div className="font-medium text-sm text-slate-900 dark:text-white mt-0.5">{pat.patientName}</div>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <div className="font-medium text-sm text-slate-900 dark:text-white">{pat.patientName}</div>
+                  <span className={`text-[10px] px-2 py-0.5 rounded ${classifyEmergencyTriage(pat.diagnosis || '').badgeClass}`}>
+                    ESI-{classifyEmergencyTriage(pat.diagnosis || '').level} ({classifyEmergencyTriage(pat.diagnosis || '').acuity})
+                  </span>
+                </div>
                 <div className="text-xs text-slate-500">{pat.diagnosis}</div>
               </div>
               <button
