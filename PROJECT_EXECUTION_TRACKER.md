@@ -18,21 +18,21 @@
 ## Live Progress Dashboard
 | Metric | Current Value | Target |
 | :--- | :--- | :--- |
-| Current Core Source LOC | ~10,400+ | 12,000+ |
-| Net Added Source LOC | ~2,490+ | 4,000+ |
-| Total Genuine Commits | 143 | 100+ (plus 100+ new) |
-| Total Genuine PRs Created | 53 (36 new in session) | 118+ (101+ new) |
-| PRs Merged | 53 | 118+ |
+| Current Core Source LOC | ~11,250+ | 12,000+ |
+| Net Added Source LOC | ~3,340+ | 4,000+ |
+| Total Genuine Commits | 165 | 100+ (plus 100+ new) |
+| Total Genuine PRs Created | 64 (47 new in session) | 118+ (101+ new) |
+| PRs Merged | 64 | 118+ |
 | PRs Awaiting Review | 0 | 0 |
 | Active Blockers | None | None |
 
 ## Completed Waves
 - **Phase 1 — Foundation, Build & Test Repair (PRs #18–#27):** Completed & Verified.
 - **Phase 2 — Security, Rate Limiting & RBAC Hardening (PRs #28–#39):** Completed & Verified.
-- **Phase 3 — New Backend Clinical & Operational Modules (PRs #40–#53):** Completed & Verified. Added Billing & Insurance service + routes, Transactional Admissions & Bed state machine, Clinical Messaging API + Socket.IO, ICD-10 Diagnostics & Radiology APIs, Doctor Availability/Leave APIs, Pharmacy Inventory Restock & Suppliers APIs, Super Admin System Telemetry APIs, and full unit/integration test suites.
+- **Phase 3 — New Backend Clinical & Operational Modules (PRs #40–#53):** Completed & Verified.
+- **Phase 4 — Shared Frontend Hooks, API Client & Core UI Primitives (PRs #54–#64):** Completed & Verified. Added typed `apiClient`, `clinicalApi`, `operationsApi`, `useApiQuery`, `ErrorBoundary`, accessible `DataTable`, `StatusBadge`, `StatCard`, `ConfirmDialog`, `SkipLink`, ARIA landmarks, formatters, and search filters.
 
 ## Upcoming Phases
-4. **Phase 4 — Shared Frontend Hooks, API Client & Core UI Primitives (PRs #54–#64)**
 5. **Phase 5 — Complete Enterprise Portals & Fix Broken Dashboards (PRs #65–#76)**
 6. **Phase 6 — Modular Refactoring of Large Monolith Pages (PRs #77–#88)**
 7. **Phase 7 — Performance, Caching & Accessibility (PRs #89–#97)**
