@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext.tsx';
 import { useSocket } from '../../context/SocketContext.tsx';
 import { Doctor, Appointment, MedicalRecordItem, LabOrder } from '../../types/index.ts';
 import { Modal } from '../../components/Modal.tsx';
+import { classifyBloodPressure } from '../../utils/vitalsTelemetry.ts';
 import {
   Calendar,
   Clock,
@@ -1086,7 +1087,15 @@ Trauma Desk: +91 80 2345 6789`;
                     <td className="p-3 text-[#4d7872]">{v.date}</td>
                     <td className="p-3 font-medium text-[#132e2b] dark:text-white">{v.metric}</td>
                     <td className="p-3 font-semibold text-[#132e2b] dark:text-white">{v.value} {v.unit}</td>
-                    <td className="p-3 text-[#4d7872]">{v.status}</td>
+                    <td className="p-3 text-[#4d7872]">
+                      {v.metric === 'Blood Pressure' && String(v.value).includes('/') ? (
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${classifyBloodPressure(String(v.value)).badgeClass}`}>
+                          {classifyBloodPressure(String(v.value)).category}
+                        </span>
+                      ) : (
+                        v.status
+                      )}
+                    </td>
                     <td className="p-3 text-[#6b9690]">{v.notes}</td>
                     <td className="p-3 text-right">
                       <button onClick={() => handleDeleteVital(v.id)} className="text-red-500 hover:text-red-700">
