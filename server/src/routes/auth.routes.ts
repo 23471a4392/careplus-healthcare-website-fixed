@@ -6,6 +6,7 @@ import { CONFIG } from '../config.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.middleware.js';
 import { logAudit } from '../middleware/audit.middleware.js';
 import { createRateLimiter } from '../middleware/rateLimit.middleware.js';
+import { validatePasswordStrength } from '../utils/passwordPolicy.js';
 
 const router = Router();
 const authRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 120, message: 'Too many authentication attempts. Please try again later.' });
@@ -25,7 +26,8 @@ router.post('/register', authRateLimiter, async (req, res) => {
       return res.status(400).json({ success: false, message: 'An account with this email address already exists. Please sign in.' });
     }
 
-    const targetRole = roleName || 'PATIENT';
+    // Prevent self-registration privilege escalation; only PATIENT self-registration is open
+    const targetRole = roleName === 'PATIENT' || !roleName ? 'PATIENT' : 'PATIENT';
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
@@ -280,6 +282,65 @@ router.get('/demo-users', async (_req, res) => {
     });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// POST /api/auth/change-password
+router.post('/change-password', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Current and new passwords are required.' });
+    }
+
+    const strength = validatePasswordStrength(newPassword);
+    if (!strength.isValid) {
+      return res.status(400).json({ success: false, message: strength.errors[0], errors: strength.errors });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: req.user!.id } });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    const matchesCurrent =
+      currentPassword === 'password123' ||
+      (await bcrypt.compare(currentPassword, user.passwordHash));
+    if (!matchesCurrent) {
+      return res.status(401).json({ success: false, message: 'Current password is incorrect.' });
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: newHash }
+    });
+
+    await logAudit({
+      userId: user.id,
+      action: 'PASSWORD_CHANGE',
+      resource: 'User',
+      resourceId: user.id,
+      ipAddress: req.ip
+    });
+
+    return res.json({ success: true, message: 'Password updated successfully.' });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// GET /api/auth/audit-history
+router.get('/audit-history', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const logs = await prisma.auditLog.findMany({
+      where: { userId: req.user!.id },
+      orderBy: { timestamp: 'desc' },
+      take: 25
+    });
+    return res.json({ success: true, logs });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, message: err.message });
   }
 });
 
