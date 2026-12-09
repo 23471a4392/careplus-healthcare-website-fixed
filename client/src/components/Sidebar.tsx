@@ -96,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activePage, onSelectPage, port
   const navItems = getNavItems();
 
   return (
-    <aside className="w-56 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 flex flex-col justify-between shrink-0 min-h-[calc(100vh-4rem)]">
+    <aside aria-label="Portal section navigation" className="w-56 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 flex flex-col justify-between shrink-0 min-h-[calc(100vh-4rem)]">
       <div className="py-4 pr-3 space-y-1">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -105,6 +105,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activePage, onSelectPage, port
             <button
               key={item.id}
               onClick={() => onSelectPage(item.id)}
+              aria-current={isActive ? 'page' : undefined}
               className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-r-xl text-xs transition text-left ${
                 isActive
                   ? 'bg-[#e6f5f2] text-[#0c756e] dark:bg-slate-800 dark:text-teal-300 font-bold'
