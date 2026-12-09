@@ -19,11 +19,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ onClose, o
   };
 
   return (
-    <div className="absolute right-0 top-10 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-[#cbe7e2] dark:border-slate-800 z-50 overflow-hidden">
+    <div role="region" aria-label="Notifications panel" className="absolute right-0 top-10 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-[#cbe7e2] dark:border-slate-800 z-50 overflow-hidden">
       <div className="p-3.5 border-b border-[#e4f3f0] dark:border-slate-800 flex items-center justify-between bg-[#f8fbfb] dark:bg-slate-900">
         <div>
           <h3 className="font-semibold text-xs text-[#0c756e] dark:text-white">Notifications</h3>
-          <p className="text-[11px] text-[#527d77]">{unreadCount} unread</p>
+          <p aria-live="polite" className="text-[11px] text-[#527d77]">{unreadCount} unread</p>
         </div>
         <div className="flex items-center gap-1">
           {unreadCount > 0 && (
