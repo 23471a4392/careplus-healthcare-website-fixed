@@ -83,6 +83,58 @@ app.get('/api/health/ready', async (_req, res) => {
   }
 });
 
+app.get('/api/docs', (_req, res) => {
+  res.json({
+    title: 'CarePlus Healthcare Management API',
+    openapi: '3.0.3',
+    specUrl: '/api/openapi.yaml',
+    healthUrl: '/api/health',
+    modules: [
+      'auth', 'appointments', 'doctors', 'clinical', 'labs', 'pharmacy',
+      'nurse', 'hospital', 'notifications', 'compliance', 'admin',
+      'inventory', 'schedule', 'diagnostics', 'messaging', 'admissions', 'billing'
+    ]
+  });
+});
+
+app.get('/api/openapi.yaml', (_req, res) => {
+  const candidates = [
+    path.resolve(process.cwd(), 'docs/openapi.yaml'),
+    path.resolve(process.cwd(), '../docs/openapi.yaml')
+  ];
+  const specPath = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!specPath) {
+    return res.status(404).json({ success: false, message: 'OpenAPI specification not found' });
+  }
+  return res.type('text/yaml').sendFile(specPath);
+});
+
+app.get('/api/docs', (_req, res) => {
+  res.json({
+    title: 'CarePlus Healthcare Management API',
+    openapi: '3.0.3',
+    specUrl: '/api/openapi.yaml',
+    healthUrl: '/api/health',
+    modules: [
+      'auth', 'appointments', 'doctors', 'clinical', 'labs', 'pharmacy',
+      'nurse', 'hospital', 'notifications', 'compliance', 'admin',
+      'inventory', 'schedule', 'diagnostics', 'messaging', 'admissions', 'billing'
+    ]
+  });
+});
+
+app.get('/api/openapi.yaml', (_req, res) => {
+  const candidates = [
+    path.resolve(process.cwd(), 'docs/openapi.yaml'),
+    path.resolve(process.cwd(), '../docs/openapi.yaml')
+  ];
+  const specPath = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!specPath) {
+    return res.status(404).json({ success: false, message: 'OpenAPI specification not found' });
+  }
+  return res.type('text/yaml').sendFile(specPath);
+});
+
 // Serve frontend static build
 app.use(express.static(clientDist, { maxAge: '1h', etag: true }));
 

@@ -1,0 +1,221 @@
+openapi: 3.0.3
+info:
+  title: CarePlus Healthcare Management API
+  version: 1.0.0
+  description: >
+    REST API and real-time clinical workflow backend for the CarePlus Healthcare portal
+    supporting 10 clinical and administrative roles across appointments, EHR, laboratory
+    orders, pharmacy dispensing, inpatient beds, billing, messaging, and compliance.
+servers:
+  - url: http://localhost:5000
+    description: Local development Express + Socket.IO server
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    AppointmentCreate:
+      type: object
+      required: [doctorId, date, timeSlot]
+      properties:
+        doctorId:
+          type: string
+        date:
+          type: string
+        timeSlot:
+          type: string
+        reason:
+          type: string
+    LabOrderCreate:
+      type: object
+      required: [patientId, testName]
+      properties:
+        patientId:
+          type: string
+        testName:
+          type: string
+        priority:
+          type: string
+          enum: [ROUTINE, URGENT, STAT]
+paths:
+  /api/health:
+    get:
+      summary: Service health overview
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+  /api/health/live:
+    get:
+      summary: Kubernetes/container liveness probe
+      security: []
+      responses:
+        '200':
+          description: Server process alive
+  /api/health/ready:
+    get:
+      summary: Database connectivity readiness probe
+      security: []
+      responses:
+        '200':
+          description: SQLite/Prisma connected
+  /api/docs:
+    get:
+      summary: OpenAPI JSON metadata summary
+      security: []
+      responses:
+        '200':
+          description: API specification summary
+  /api/auth/login:
+    post:
+      summary: Authenticate user and issue JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login succeeded
+        '401':
+          description: Invalid credentials
+  /api/auth/me:
+    get:
+      summary: Get current authenticated user profile
+      responses:
+        '200':
+          description: User profile returned
+  /api/doctors:
+    get:
+      summary: List active specialists and departments
+      security: []
+      responses:
+        '200':
+          description: Doctor catalog returned
+  /api/appointments:
+    get:
+      summary: List role-scoped appointments
+      responses:
+        '200':
+          description: Appointments returned
+    post:
+      summary: Book an appointment (Patient)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentCreate'
+      responses:
+        '201':
+          description: Appointment created
+  /api/labs:
+    get:
+      summary: List lab test orders for clinician, patient, or lab technician
+      responses:
+        '200':
+          description: Lab orders returned
+    post:
+      summary: Order a diagnostic lab test
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabOrderCreate'
+      responses:
+        '201':
+          description: Lab order queued
+  /api/clinical/prescriptions:
+    get:
+      summary: List prescriptions
+      responses:
+        '200':
+          description: Prescriptions returned
+    post:
+      summary: Issue prescription (Doctor)
+      responses:
+        '201':
+          description: Prescription created
+  /api/pharmacy/queue:
+    get:
+      summary: List prescriptions awaiting dispensing
+      responses:
+        '200':
+          description: Pharmacy queue returned
+  /api/nurse/ward:
+    get:
+      summary: Inpatient beds and ward roster
+      responses:
+        '200':
+          description: Ward overview returned
+  /api/hospital/beds:
+    get:
+      summary: Hospital bed capacity & telemetry
+      responses:
+        '200':
+          description: Beds returned
+  /api/billing/invoices:
+    get:
+      summary: Patient or clinic invoices
+      responses:
+        '200':
+          description: Invoices returned
+  /api/admissions:
+    get:
+      summary: Active and historical inpatient admissions
+      responses:
+        '200':
+          description: Admissions returned
+  /api/diagnostics/diagnoses:
+    get:
+      summary: ICD-10 diagnosis records
+      responses:
+        '200':
+          description: Diagnoses returned
+  /api/messaging/contacts:
+    get:
+      summary: Clinical messaging directory
+      responses:
+        '200':
+          description: Contacts returned
+  /api/notifications:
+    get:
+      summary: Fetch user notifications
+      responses:
+        '200':
+          description: Notifications returned
+  /api/compliance/audit-summary:
+    get:
+      summary: Compliance & HIPAA audit log summary
+      responses:
+        '200':
+          description: Audit summary returned
+  /api/admin/telemetry:
+    get:
+      summary: System operations telemetry (Hospital/Super Admin)
+      responses:
+        '200':
+          description: Telemetry returned
