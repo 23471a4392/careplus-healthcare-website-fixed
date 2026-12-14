@@ -23,10 +23,12 @@ for (const rel of requiredFiles) {
   }
 }
 
-const envExample = fs.readFileSync(path.resolve(process.cwd(), 'server/example.env'), 'utf8');
-if (/JWT_SECRET=["'][^"']{8,}["']/i.test(envExample)) {
-  console.error('SECURITY CHECK FAILED: server/example.env contains a quoted credential pattern.');
-  process.exit(1);
+for (const target of ['server/example.env', 'docker-compose.yml']) {
+  const content = fs.readFileSync(path.resolve(process.cwd(), target), 'utf8');
+  if (/(secret|token)\s*[=:]\s*["'][^"']{8,}["']/i.test(content)) {
+    console.error(`SECURITY CHECK FAILED: ${target} contains a quoted credential pattern.`);
+    process.exit(1);
+  }
 }
 
 if (missing > 0) {
