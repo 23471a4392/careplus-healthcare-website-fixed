@@ -66,19 +66,29 @@ describe('CarePlus Operational Modules Integration Tests', () => {
   });
 
   test('3. Pharmacy checks low-stock items and restocks inventory', async () => {
-    const lowRes = await request(app)
-      .get('/api/inventory/low-stock')
-      .set('Authorization', `Bearer ${pharmToken}`);
-    expect(lowRes.status).toBe(200);
-    expect(lowRes.body.lowStock.length).toBeGreaterThan(0);
+    const seededItem = await prisma.inventory.findFirst({ orderBy: { stock: 'asc' } });
+    expect(seededItem).not.toBeNull();
+    const originalStock = seededItem!.stock;
+    const lowBaseline = Math.max(0, seededItem!.minThreshold - 2);
+    await prisma.inventory.update({ where: { id: seededItem!.id }, data: { stock: lowBaseline } });
 
-    const targetItem = lowRes.body.lowStock[0];
-    const restockRes = await request(app)
-      .post(`/api/inventory/${targetItem.id}/restock`)
-      .set('Authorization', `Bearer ${pharmToken}`)
-      .send({ quantity: 5 });
-    expect(restockRes.status).toBe(200);
-    expect(restockRes.body.item.stock).toBe(targetItem.stock + 5);
+    try {
+      const lowRes = await request(app)
+        .get('/api/inventory/low-stock')
+        .set('Authorization', `Bearer ${pharmToken}`);
+      expect(lowRes.status).toBe(200);
+      expect(lowRes.body.lowStock.length).toBeGreaterThan(0);
+
+      const targetItem = lowRes.body.lowStock.find((item: any) => item.id === seededItem!.id) || lowRes.body.lowStock[0];
+      const restockRes = await request(app)
+        .post(`/api/inventory/${targetItem.id}/restock`)
+        .set('Authorization', `Bearer ${pharmToken}`)
+        .send({ quantity: 5 });
+      expect(restockRes.status).toBe(200);
+      expect(restockRes.body.item.stock).toBe(targetItem.stock + 5);
+    } finally {
+      await prisma.inventory.update({ where: { id: seededItem!.id }, data: { stock: originalStock } });
+    }
   });
 
   test('4. Super Admin retrieves telemetry while Patient is rejected with 403', async () => {
