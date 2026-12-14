@@ -10,7 +10,13 @@
     "serve": "npx --yes serve -l 8000",
     "build": "echo 'Static frontend — no compile step. Open index.html or use npm start.'",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
-    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch"
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:all": "npm --prefix server run build && npm --prefix client run build",
+    "test:all": "node scripts/verify-workspaces.mjs",
+    "verify": "node scripts/verify-workspaces.mjs",
+    "quality:check": "node scripts/check-quality.mjs"
   },
   "keywords": [
     "healthcare",
